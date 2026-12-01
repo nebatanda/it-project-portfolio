@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Tech Connect</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f5f0; color: #19251e; font: 16px/1.5 system-ui, sans-serif; }
+  header { padding: 3rem max(1.25rem, calc((100% - 54rem) / 2)); background: #143828; color: white; }
+  h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0; line-height: 1.05; }
+  header p { color: #d2e6d9; margin-bottom: 0; }
+  main { max-width: 56.5rem; margin: auto; padding: 1.25rem; }
+  section { margin-bottom: 1.1rem; background: white; border: 1px solid #d8ded7; border-radius: 14px; padding: 1.25rem; }
+  h2, h3 { margin: 0 0 .55rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+  .card { border: 1px solid #d8ded7; border-radius: 10px; padding: .9rem; }
+  p { margin: .5rem 0 .8rem; }
+  button { border: 1px solid #24553c; padding: .5rem .8rem; border-radius: 8px; background: #24553c; color: white; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #e2f0e6; color: #193c2b; }
+  input, select, textarea { width: 100%; padding: .55rem; border: 1px solid #849487; border-radius: 6px; font: inherit; margin: .2rem 0 .75rem; }
+  li { margin-bottom: .5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  #status { min-height: 1.5em; margin-bottom: 0; }
+  footer { color: #41594a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campus Tech Connect</h1>
+  <p>Find a tech study group, plan a meetup, or ask a classmate a question.</p>
+</header>
+<main>
+  <section aria-labelledby="profile-heading">
+    <h2 id="profile-heading">Member profile</h2>
+    <form id="profile">
+      <label for="name">Display name</label>
+      <input id="name" maxlength="40" required>
+      <button type="submit">Save profile</button>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+  <section aria-labelledby="groups-heading">
+    <h2 id="groups-heading">Study groups</h2>
+    <div class="grid">
+      <article class="card"><h3>Java Study</h3><p>Practice arrays, loops, and debugging.</p><button type="button" data-key="java" data-action="Join" data-active="Joined" aria-label="Java Study membership" aria-pressed="false">Join</button></article>
+      <article class="card"><h3>Networking and Cloud</h3><p>Share troubleshooting tips and cloud lab notes.</p><button type="button" data-key="network" data-action="Join" data-active="Joined" aria-label="Networking and Cloud membership" aria-pressed="false">Join</button></article>
+    </div>
+  </section>
+  <section aria-labelledby="events-heading">
+    <h2 id="events-heading">Events</h2>
+    <article class="card"><h3>Java Lab Review</h3><p>Practice tracing arrays and bring a question from lab. Sample event.</p><button type="button" data-key="review" data-action="RSVP" data-active="Going" aria-label="Java Lab Review RSVP" aria-pressed="false">RSVP</button></article>
+  </section>
+  <section aria-labelledby="forum-heading">
+    <h2 id="forum-heading">Discussion forum</h2>
+    <form id="discussion">
+      <label for="group">Group</label>
+      <select id="group"><option>Java Study</option><option>Networking and Cloud</option></select>
+      <label for="message">Message</label>
+      <textarea id="message" rows="3" maxlength="500" required></textarea>
+      <button type="submit">Post message</button>
+    </form>
+    <ul id="posts" aria-live="polite"></ul>
+  </section>
+  <footer>Prototype. Profile details, memberships, RSVPs, and posts are stored in this browser.</footer>
+</main>
+<script>
+  const storageKey = "campus-tech-connect-v1";
+  const state = { name: "", selections: {}, posts: [] };
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch {
+    // The prototype still works when browser storage is disabled.
+  }
+  const statusMessage = document.querySelector("#status");
+  const nameInput = document.querySelector("#name");
+  const messageInput = document.querySelector("#message");
+  const posts = document.querySelector("#posts");
+  nameInput.value = state.name;
+  nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
+  messageInput.addEventListener("input", () => messageInput.setCustomValidity(""));
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  document.querySelector("#profile").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.setCustomValidity("Enter a display name.");
+      nameInput.reportValidity();
+      return;
+    }
+    state.name = name;
+    statusMessage.textContent = save() ? "Profile saved." : "Profile saved for this session.";
+  });
+  document.querySelectorAll("[data-key]").forEach((button) => {
+    const { key, action, active } = button.dataset;
+    function update() {
+      const selected = Boolean(state.selections[key]);
+      button.setAttribute("aria-pressed", String(selected));
+      button.textContent = selected ? active : action;
+    }
+    update();
+    button.addEventListener("click", () => {
+      state.selections[key] = !state.selections[key];
+      save();
+      update();
+    });
+  });
+  function renderPosts() {
+    posts.replaceChildren();
+    for (const post of state.posts) {
+      const item = document.createElement("li");
+      const heading = document.createElement("strong");
+      heading.textContent = post.group + " · " + post.name;
+      item.append(heading, document.createElement("br"), post.text);
+      posts.append(item);
+    }
+  }
+  renderPosts();
+  document.querySelector("#discussion").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const message = messageInput.value.trim();
+    if (!message) {
+      messageInput.setCustomValidity("Enter a message.");
+      messageInput.reportValidity();
+      return;
+    }
+    state.posts.unshift({ group: document.querySelector("#group").value, name: state.name || "Guest", text: message });
+    messageInput.value = "";
+    save();
+    renderPosts();
+  });
+</script>
+</body>
+</html>
