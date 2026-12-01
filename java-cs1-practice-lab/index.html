@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09111f" />
+    <meta name="description" content="A private, interactive Java CS1 practice lab." />
+    <title>Neba's Java CS1 Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-glow page-glow-one" aria-hidden="true"></div>
+    <div class="page-glow page-glow-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Java CS1 Lab home">
+        <span class="brand-mark">J</span>
+        <span><strong>Java CS1</strong><small>Practice Lab</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="privacy-pill"><span class="lock-dot">●</span> Private workspace</span>
+        <button class="icon-button" id="resetProgress" type="button" title="Reset all progress" aria-label="Reset all progress">↻</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero section-shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Your personal CS1 study room</p>
+          <h1 id="hero-title">Make Java concepts <span>click.</span></h1>
+          <p class="hero-text">Short, focused reps on the exact foundations you’re learning—then a mixed challenge to lock them in.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#guided">Start guided practice <span>→</span></a>
+            <a class="text-link" href="#challenge">Jump to mixed challenge</a>
+          </div>
+        </div>
+
+        <aside class="progress-card" aria-label="Study progress">
+          <div class="progress-ring" id="progressRing" style="--progress: 0deg">
+            <div><strong id="progressPercent">0%</strong><span>mastered</span></div>
+          </div>
+          <div class="progress-copy">
+            <p class="eyebrow">Session progress</p>
+            <h2><span id="solvedCount">0</span> of <span id="totalCount">10</span> solved</h2>
+            <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+            <p id="progressMessage">Choose a topic and take your first rep.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="practice section-shell" id="guided" aria-labelledby="practice-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Guided practice</p>
+            <h2 id="practice-title">One concept at a time.</h2>
+          </div>
+          <p>Pick a topic, type or choose an answer, and check it instantly. Your progress saves on this device.</p>
+        </div>
+
+        <div class="lab-layout">
+          <nav class="topic-nav" id="topicNav" aria-label="Practice topics"></nav>
+          <div class="exercise-stage">
+            <div class="stage-topline">
+              <span class="topic-badge" id="topicBadge">Variables</span>
+              <span class="question-count" id="questionCount">Question 1 of 2</span>
+            </div>
+            <div id="exerciseCard" class="exercise-card" aria-live="polite"></div>
+            <div class="stage-footer">
+              <button class="secondary-button" id="prevQuestion" type="button">← Previous</button>
+              <div class="dot-nav" id="dotNav" aria-label="Questions in this topic"></div>
+              <button class="secondary-button" id="nextQuestion" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="challenge section-shell" id="challenge" aria-labelledby="challenge-title">
+        <div class="challenge-copy">
+          <p class="eyebrow">Mixed challenge</p>
+          <h2 id="challenge-title">Ready to test your recall?</h2>
+          <p>Five shuffled questions across variables, IPO, overflow, declarations, and program output. Finish to see what to review next.</p>
+          <div class="challenge-stats" aria-label="Challenge details">
+            <span><strong>5</strong> questions</span>
+            <span><strong>≈ 4</strong> minutes</span>
+            <span><strong>∞</strong> retries</span>
+          </div>
+        </div>
+        <div class="challenge-panel" id="challengePanel">
+          <div class="challenge-start">
+            <span class="challenge-icon">{ }</span>
+            <h3>Mix it up</h3>
+            <p>Each round pulls a fresh set from the full practice bank.</p>
+            <button class="primary-button" id="startChallenge" type="button">Start challenge <span>→</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built for focused CS1 practice.</p>
+      <p>Tip: explain each answer out loud before checking it.</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
